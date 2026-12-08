@@ -19,7 +19,7 @@ env:
   # The media commit to build. Update this hash to pick up changes to the
   # dvd branch.
   MEDIA_PKG: codeberg.org/totallygamerjet/media/cmd/dvdplay
-  MEDIA_COMMIT: b29ff16ae7d53fbbeaea9ee76198ffef625d1df2
+  MEDIA_COMMIT: f5fefe5fc3b5943ad71eaa0d5b1ef4172519a9a7
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -45,12 +45,14 @@ jobs:
       - name: Build WASM
         run: |
           env GOOS=js GOARCH=wasm GOEXPERIMENT=simd go install -trimpath -ldflags="-s -w" "$MEDIA_PKG@$MEDIA_COMMIT"
-          # The page and everything it needs beside it: the manifest, the
-          # service worker, the icons. The module cache is read-only, and the
-          # README is for people building it, not for serving.
+          # The page and everything it needs beside it: its scripts, the
+          # manifest, the service worker, the icons. The module cache is
+          # read-only. The README is for people building it, and the
+          # TypeScript declarations and tsconfig.json are only for
+          # type-checking the scripts, so none of those are served.
           cp -R "$(go env GOMODCACHE)"/codeberg.org/totallygamerjet/media@*/cmd/dvdplay/web/. docs/
           chmod -R u+w docs
-          rm -f docs/README.md
+          rm -f docs/README.md docs/*.d.ts docs/tsconfig.json
           # The program and its loader come from the toolchain that built them.
           cp "$(go env GOPATH)/bin/js_wasm/dvdplay" docs/dvdplay.wasm
           cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" docs/wasm_exec.js
