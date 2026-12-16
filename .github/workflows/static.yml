@@ -50,19 +50,20 @@ jobs:
           # read-only. The README is for people building it, and the
           # TypeScript declarations and tsconfig.json are only for
           # type-checking the scripts, so none of those are served.
-          cp -R "$(go env GOMODCACHE)"/codeberg.org/totallygamerjet/media@*/cmd/dvdplay/web/. docs/
-          chmod -R u+w docs
-          rm -f docs/README.md docs/*.d.ts docs/tsconfig.json
+          mkdir -p site
+          cp -R "$(go env GOMODCACHE)"/codeberg.org/totallygamerjet/media@*/cmd/dvdplay/web/. site/
+          chmod -R u+w site
+          rm -f site/README.md site/*.d.ts site/tsconfig.json
           # The program and its loader come from the toolchain that built them.
-          cp "$(go env GOPATH)/bin/js_wasm/dvdplay" docs/dvdplay.wasm
-          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" docs/wasm_exec.js
+          cp "$(go env GOPATH)/bin/js_wasm/dvdplay" site/dvdplay.wasm
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" site/wasm_exec.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: 'docs'
+          # Upload the built site
+          path: 'site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
