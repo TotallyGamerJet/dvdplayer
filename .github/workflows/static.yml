@@ -43,6 +43,16 @@ jobs:
           go-version: '1.27'
           cache: false
       - name: Build WASM
+        env:
+          # Codeberg blocks the module proxy, so go clones the media repo
+          # with git. Git's background maintenance after one fetch rewrites
+          # the shallow file while go's next fetch reads it ("shallow file
+          # has changed since we read it"), so keep it from running.
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: maintenance.auto
+          GIT_CONFIG_VALUE_0: 'false'
+          GIT_CONFIG_KEY_1: gc.auto
+          GIT_CONFIG_VALUE_1: '0'
         run: |
           env GOOS=js GOARCH=wasm GOEXPERIMENT=simd go install -trimpath -ldflags="-s -w" "$MEDIA_PKG@$MEDIA_COMMIT"
           # The page and everything it needs beside it: its scripts, the
