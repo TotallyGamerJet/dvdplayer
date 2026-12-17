@@ -53,6 +53,10 @@ jobs:
           GIT_CONFIG_VALUE_0: 'false'
           GIT_CONFIG_KEY_1: gc.auto
           GIT_CONFIG_VALUE_1: '0'
+          # Codeberg blocks sum.golang.org too, so it can't record a new
+          # MEDIA_COMMIT. Fetch these modules straight from Codeberg and skip
+          # the checksum database; MEDIA_COMMIT pins the exact commit.
+          GOPRIVATE: codeberg.org/totallygamerjet/*
         run: |
           env GOOS=js GOARCH=wasm GOEXPERIMENT=simd go install -trimpath -ldflags="-s -w" "$MEDIA_PKG@$MEDIA_COMMIT"
           # The page and everything it needs beside it: its scripts, the
