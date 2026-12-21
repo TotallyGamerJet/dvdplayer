@@ -19,7 +19,7 @@ env:
   # The media commit to build. Update this hash to pick up changes to the
   # dvd branch.
   MEDIA_PKG: codeberg.org/totallygamerjet/media/cmd/dvdplay
-  MEDIA_COMMIT: 15a37a74de30dfb08c52a46927aa2566a2370397
+  MEDIA_COMMIT: 18391a5feca955c9765402cff94630287482948c
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -40,7 +40,9 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version: '1.27'
+          # Needs 1.28 or later: an older Go builds the slow scalar decoders
+          # without complaint. Use '1.28' once it is released.
+          go-version: '1.28.0-rc.1'
           cache: false
       - name: Build WASM
         env:
@@ -58,7 +60,7 @@ jobs:
           # the checksum database; MEDIA_COMMIT pins the exact commit.
           GOPRIVATE: codeberg.org/totallygamerjet/*
         run: |
-          env GOOS=js GOARCH=wasm GOEXPERIMENT=simd go install -trimpath -ldflags="-s -w" "$MEDIA_PKG@$MEDIA_COMMIT"
+          env GOOS=js GOARCH=wasm go install -trimpath -ldflags="-s -w" "$MEDIA_PKG@$MEDIA_COMMIT"
           # The page and everything it needs beside it: its scripts, the
           # manifest, the service worker, the icons. The module cache is
           # read-only. The README is for people building it, and the
